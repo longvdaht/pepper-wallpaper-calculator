@@ -104,21 +104,21 @@ const calculateSubtractors = subtractors => subtractors.reduce((a, b) => a + b, 
 const checkAddersHeight = adders => adders.length ? adders.reduce((a, b) => Math.max(a, b), -Infinity) : 0
 const calculateTotal = (adders, subtractors, material, heightCheck) => {
 	if (!material) return 0
-  if (material.name === 'Murals' || material.name === 'Removable') {
-    if (adders < 0) return 0;
+  	if (material.name === 'Murals' || material.name === 'Removable') {
+    	if (adders < 0) return 0;
     
-    const panels = Math.ceil(adders / material.panelWidth + 1)
+    	const panels = Math.ceil(adders / material.panelWidth + 1)
 
-    if (heightCheck !== null) {
-      if (heightCheck < 10) {
-        return panels + ' x 10\' Panels'
-      } else if (heightCheck >= 10 && heightCheck < 12) {
-        return panels + ' x 12\' Panels'
-      } else {
-        return "our maximum panel height is 12'"
-      }
-    }
-    return Math.ceil(adders / material.panelWidth + 1)
+		if (heightCheck !== null) {
+		if (heightCheck < 10) {
+			return panels + ' x 10\' Panels'
+		} else if (heightCheck >= 10 && heightCheck < 12) {
+			return panels + ' x 12\' Panels'
+		} else {
+			return "our maximum panel height is 12'"
+		}
+		}
+    	return Math.ceil(adders / material.panelWidth + 1)
 
 	} else {
 		const calculatedValue = adders - subtractors
@@ -170,20 +170,26 @@ const Component = () => {
 		if (showStepThree) {
 			stepThree.current.scrollIntoView({ behavior: 'smooth' });
 		}
+		const banner = document.querySelector('.section-wallpaper-banner')
+		if (!banner) return
+		banner.classList.toggle('hidden-section-banner', !showStepThree)
 	}, [showStepThree]);
 
 	const handleResetButton = () => {
 		setWallpaperType(null);
 		setAdderRows(createArrayOfLength(DEFAULT_ADDER_ROWS, 0))
 		setSubtractorRows(createArrayOfLength(DEFAULT_SUBTRACTOR_ROWS, 0))
+		wallArray.value = []
 		stepOne.current.scrollIntoView({ behavior: 'smooth' });
 		setShowStepTwo(false)
 		setShowStepThree(false)
 	}
+	const canContinue = wallArray.value.some(v => v > 0)
+
 	const handleContinueButton = () => {
+		if (!canContinue) return
 		setShowStepThree(true);
 	}
-	
 
 	const SelectWallpaperType = ({ setWallpaperType }) => {
 		return (
@@ -230,7 +236,9 @@ const Component = () => {
 	}
 
 	const handleWidthAdderCalculated = indexToUpdate => newValue => {
+		if (wallArray.value[indexToUpdate] === newValue) return
 		wallArray.value[indexToUpdate] = newValue
+		setAdderRows(rows => [...rows])
 	}
   const handleHeightAdderCalculated = indexToUpdate => newValue => {
 		wallHeightArray.value[indexToUpdate] = newValue
@@ -350,7 +358,7 @@ const Component = () => {
 				{!isProductPage &&
 				(
 					<div class={createClassName('btn-actions')}>
-						<button type="button" class="btn btn-continue" onClick={handleContinueButton}>
+						<button type="button" class={`btn btn-continue${canContinue ? '' : ' disabled'}`} disabled={!canContinue} onClick={handleContinueButton}>
 							Continue
 						</button>
 						<button type="button" class="btn-back" onClick={handleResetButton}>
@@ -369,6 +377,11 @@ const Component = () => {
 					</h3>
 					<div class={createClassName('result-wrapper')}>
 						{wallpaperType !== null && (wallpaperType.name === "Removable" || wallpaperType.name === "Murals") ? total : `${total} ${unitOfMeasure}`} 
+					</div>
+					<div class={createClassName('section-heading final-section-body-text-wrapper')}>
+						<div class="final-section-body-text">
+							Our calculations include extra yardage to account for trimming and pattern alignment. Note: This is an estimate—be sure to get an official quote from your wallpaper installer before ordering.
+						</div>
 					</div>
 				</div>
 				<div class={createClassName('reset-wrapper-outer')}>
